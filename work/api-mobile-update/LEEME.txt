@@ -1,0 +1,11 @@
+Actualización de API móvil para Chellnova
+
+Copiar el contenido de app/ y docs/ en la raíz del proyecto Laravel ERP, reemplazando los archivos correspondientes.
+
+Cambios incluidos:
+- ProductoController.php: expone nombres de unidades, unidad de paquete, clase y grupo.
+- CotizacionController.php: incluye la vista previa del siguiente número COT y aplica el factor de paquete igual que el formulario web.
+- FacturasController.php: devuelve consecutivo por prefijo y acepta/valida undmed en factura directa, con la regla del ERP para precios por lista y unidad de paquete.
+- docs/API_MOVIL.md: documenta campos, consecutivos y redondeo de precios.
+
+No incluye migraciones ni cambios de tablas o rutas. Desplegar estos controladores en la API para habilitar los campos y consecutivos en la app.

@@ -1,0 +1,16 @@
+ERP Chellnova - autocarga de sede / centro de costo (v4)
+
+Corrección para el flujo que administra las asignaciones: en Admin > Usuarios, el formulario actualizaba la sede en la clave codsed, pero UserService guarda branch_id. Al abrir el formulario para un usuario seleccionado, la sede podía no actualizarse en el estado que se envía al servidor.
+
+Copie las carpetas app y resources incluidas aquí sobre la raíz del ERP y reemplace estos siete archivos:
+- app/Http/Controllers/Tenant/SalesOrderController.php
+- app/Http/Controllers/Tenant/SalesShipmentController.php
+- app/Http/Controllers/Tenant/SalesInvoiceController.php
+- resources/js/Pages/Admin/User/UserForm.jsx
+- resources/js/Pages/User/Sales/SalesOrder/OrderForm.jsx
+- resources/js/Pages/User/Sales/SalesShipment/ShipmentForm.jsx
+- resources/js/Pages/User/Sales/SalesInvoice/InvoiceForm.jsx
+
+Luego reconstruya assets (npm run build), edite el usuario desde Administración y vuelva a guardar su sede y centro de costo. Los controladores leen los valores de user_company_context para el usuario y empresa activos. Al abrir formularios nuevos, esos valores se priorizan sobre los del documento origen o prefijo.
+
+No requiere migraciones. El formulario de Soporte no está incluido ni se modifica.

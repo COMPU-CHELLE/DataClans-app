@@ -1,0 +1,16 @@
+ERP Chellnova - asignación y autocarga de sede / centro de costo (v3)
+
+La causa encontrada estaba en el formulario de usuario de Soporte: al editar una asignación, la sede se leía desde pivot.codsed y se escribía en codsed. La relación y el servicio usan pivot.branch_id y el formulario envía branch_id. Así la sede no quedaba guardada en user_company_context.
+
+Copie las carpetas app y resources incluidas aquí en la raíz del ERP y permita reemplazar los siete archivos:
+- app/Http/Controllers/Tenant/SalesOrderController.php
+- app/Http/Controllers/Tenant/SalesShipmentController.php
+- app/Http/Controllers/Tenant/SalesInvoiceController.php
+- resources/js/Pages/User/Sales/SalesOrder/OrderForm.jsx
+- resources/js/Pages/User/Sales/SalesShipment/ShipmentForm.jsx
+- resources/js/Pages/User/Sales/SalesInvoice/InvoiceForm.jsx
+- resources/js/Pages/Support/User/UserForm.jsx
+
+Después, en Soporte > Usuarios, edite el vendedor y vuelva a guardar la sede y el centro de costo para confirmar que queden asignados. Los controladores leen la asignación guardada en user_company_context y los formularios la cargan en documentos nuevos.
+
+Reconstruya los assets del ERP con el comando del proyecto (normalmente npm run build) y recargue con Ctrl+F5. No requiere migraciones.
