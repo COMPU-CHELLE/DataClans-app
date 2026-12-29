@@ -3,6 +3,12 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "preview",
+      "android": { "buildType": "apk" }
+    },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
@@ -15,6 +21,9 @@
       "environment": "production",
       "channel": "production",
       "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://mythic-shadows.compuchelle.com.co/api"
+      }
     }
   },
   "submit": {

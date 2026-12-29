@@ -4,8 +4,14 @@ dist
 web-build
 work
 .git
-android
 ios
+!android/
+!android/**
+android/.gradle
+android/build
+android/app/build
+android/.cxx
+android/local.properties
 *.log
 .env
 .env.*

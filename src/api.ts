@@ -1,12 +1,12 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0.2.2:8000/api').replace(/\/$/, '');
 const TOKEN_KEY = 'mythicshadows.mobile.token';
 
 export type Company = { id: number; codigo: string; nombre: string };
-export type SessionInfo = { usuario: { id: number; nombre: string; codigo: string; email?: string }; empresa: Company; permisos?: Record<string, { ver: boolean; crear: boolean; editar?: boolean }> };
-export type ApiResponse = { data?: any; meta?: any; message?: string; code?: string; empresas?: Company[]; errors?: Record<string, string[]> };
+export type SessionInfo = { usuario: { id: number; nombre: string; codigo: string; email?: string; role?: 'player' | 'manager' | 'admin' }; empresa: Company; permisos?: Record<string, { ver: boolean; crear: boolean; editar?: boolean }> };
+export type ApiResponse = { data?: any; state?: any; history?: any; meta?: any; message?: string; code?: string; url?: string; timezone?: string; empresas?: Company[]; players?: any[]; rosters?: any[]; errors?: Record<string, string[]> };
 export type ApiError = Error & { status?: number; body?: ApiResponse; timeout?: boolean };
 export type ApiOptions = RequestInit & { idempotencyKey?: string; timeoutMs?: number };
 
@@ -21,12 +21,13 @@ export async function apiRequest(path: string, token?: string, options: ApiOptio
 
   let response: Response;
   try {
+    const isMultipart = typeof FormData !== 'undefined' && init.body instanceof FormData;
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        ...(isMultipart ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
         ...headers,
@@ -47,7 +48,9 @@ export async function apiRequest(path: string, token?: string, options: ApiOptio
   const body = (await response.json().catch(() => ({}))) as ApiResponse;
 
   if (!response.ok) {
-    // Token vencido o revocado: se cierra la sesión (el login y otras rutas sin token no pasan por aquí)
+    // Cualquier endpoint protegido puede detectar un token vencido o revocado.
+    // Antes solo /me limpiaba la sesión, por eso el usuario podía entrar y ser
+    // expulsado al abrir el Dashboard sin volver al login correctamente.
     if (response.status === 401 && token) onUnauthorized?.();
 
     const validation = body.errors ? Object.values(body.errors).flat().join('\n') : '';
@@ -70,7 +73,13 @@ export async function saveToken(token: string) {
 
 export async function getToken() {
   if (Platform.OS === 'web') return window.sessionStorage.getItem(TOKEN_KEY);
-  return SecureStore.getItemAsync(TOKEN_KEY);
+  try {
+    return await SecureStore.getItemAsync(TOKEN_KEY);
+  } catch {
+    // La clave puede quedar inválida después de reinstalar el APK o cambiar el keystore.
+    try { await SecureStore.deleteItemAsync(TOKEN_KEY); } catch { /* Keychain already unavailable. */ }
+    return null;
+  }
 }
 
 export async function clearToken() {
@@ -78,7 +87,7 @@ export async function clearToken() {
     window.sessionStorage.removeItem(TOKEN_KEY);
     return;
   }
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  try { await SecureStore.deleteItemAsync(TOKEN_KEY); } catch { /* Nothing to clear. */ }
 }
 
 export function explainError(error: unknown) {

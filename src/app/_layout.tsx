@@ -18,7 +18,7 @@ function NavigationGuard() {
     else if (token && !inApp && segments[0] !== undefined && segments[0] !== 'login') router.replace('/(protected)/(tabs)');
     else if (token && segments[0] === 'login') router.replace('/(protected)/(tabs)');
   }, [token, loading, segments, router]);
-  if (loading) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.pale }}><ActivityIndicator color={colors.green} /></View>;
+  if (loading) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.pale }}><ActivityIndicator color={colors.navy} /></View>;
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.pale } }}><Stack.Screen name="index" /><Stack.Screen name="login" /><Stack.Screen name="(protected)" /></Stack>;
 }
 

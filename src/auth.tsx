@@ -1,5 +1,6 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from 'react';
 import { apiRequest, clearToken, getToken, saveToken, SessionInfo, setUnauthorizedHandler } from './api';
+import { stopScreenCapture } from './native-capture';
 
 type AuthContextValue = { token: string | null; session: SessionInfo | null; loading: boolean; notice: string; signIn: (login: string, password: string, companyId?: number) => Promise<void>; signOut: () => Promise<void> };
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -11,7 +12,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [notice, setNotice] = useState('');
   // Si la API responde 401 (token vencido o revocado), se cierra la sesión y se avisa en el login
   useEffect(() => {
-    setUnauthorizedHandler(() => { void clearToken(); setToken(null); setSession(null); setNotice('Tu sesión expiró o se cerró en otro dispositivo. Inicia sesión de nuevo.'); });
+    setUnauthorizedHandler(() => { stopScreenCapture(); void clearToken(); setToken(null); setSession(null); setNotice('Tu sesión expiró o se cerró en otro dispositivo. Inicia sesión de nuevo.'); });
     return () => setUnauthorizedHandler(null);
   }, []);
 
@@ -20,7 +21,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const saved = await getToken();
       if (saved) {
         try { const me = await apiRequest('/me', saved); setToken(saved); setSession(me.data); }
-        catch { await clearToken(); }
+        catch { stopScreenCapture(); await clearToken(); }
       }
       setLoading(false);
     })();
@@ -32,14 +33,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!newToken) throw new Error('La API respondió sin token de acceso.');
     setNotice('');
     await saveToken(newToken);
-    try {
-      const me = await apiRequest('/me', newToken);
-      setToken(newToken); setSession(me.data);
-    } catch (error) { await clearToken(); throw error; }
+    setToken(newToken);
+    setSession(result.data);
   }
 
   async function signOut() {
     const activeToken = token;
+    stopScreenCapture();
     setToken(null);
     setSession(null);
     await clearToken();

@@ -5,11 +5,12 @@
     "scheme": "mythicshadows",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/mythic-shadows-icon.jpg",
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
     ],
     "ios": {
       "supportsTablet": true,
@@ -17,12 +18,7 @@
     },
     "android": {
       "package": "co.compuchelle.mythicshadows",
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
+      "usesCleartextTraffic": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -35,15 +31,11 @@
         }
       },
       "eas": {
-        "projectId": "23fad43a-8a24-4d9b-a976-7f16c55f6056"
+        "projectId": "43bc41dc-2917-4336-9961-cab2b29cdf3e"
       }
     },
     "owner": "compuchelles-team",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/23fad43a-8a24-4d9b-a976-7f16c55f6056"
-    }
+    "runtimeVersion": "1.0.0",
+    "updates": {}
   }
 }

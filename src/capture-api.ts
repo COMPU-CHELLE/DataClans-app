@@ -15,6 +15,18 @@ export async function updateCaptureSettings(token: string, enabled: boolean): Pr
   return (response.data ?? { enabled, interval_seconds: 60 }) as CaptureSettings;
 }
 
+export async function uploadManualCapture(token: string, uri: string, capturedAt: string, metadata: { roster_id: string; played_on: string; hour: number; room: number; position?: number | null }): Promise<ApiResponse> {
+  const form = new FormData();
+  form.append('image', { uri, name: `roster-sheet-${Date.now()}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+  form.append('captured_at', capturedAt);
+  form.append('roster_id', metadata.roster_id);
+  form.append('played_on', metadata.played_on);
+  form.append('hour', String(metadata.hour));
+  form.append('room', String(metadata.room));
+  if (metadata.position != null) form.append('position', String(metadata.position));
+  return apiRequest('/manager/captures/manual', token, { method: 'POST', body: form, timeoutMs: 60000 });
+}
+
 export async function uploadCapture(token: string, uri: string, capturedAt: string): Promise<ApiResponse> {
   const form = new FormData();
   form.append('image', { uri, name: `screen-${Date.now()}.jpg`, type: 'image/jpeg' } as unknown as Blob);
@@ -22,7 +34,6 @@ export async function uploadCapture(token: string, uri: string, capturedAt: stri
   return apiRequest('/mobile/captures', token, {
     method: 'POST',
     body: form,
-    headers: { 'Content-Type': 'multipart/form-data' },
     timeoutMs: 60000,
   });
 }
