@@ -15,6 +15,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { authorize } = useLocalSearchParams<{ authorize?: string }>();
   const { token, session, signOut } = useAuth();
+  const canManageCapture = session?.usuario?.role === 'manager' || session?.usuario?.role === 'admin';
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [username, setUsername] = useState(session?.usuario?.nombre ?? '');
   const [email, setEmail] = useState(session?.usuario?.email ?? '');
@@ -49,7 +50,7 @@ export default function ProfileScreen() {
   }, [token]);
 
   const loadCaptureSettings = useCallback(async () => {
-    if (!token) return;
+    if (!token || !canManageCapture) return;
     try {
       const settings = await getCaptureSettings(token);
       const running = await isScreenCaptureRunning();
@@ -62,7 +63,7 @@ export default function ProfileScreen() {
         await updateCaptureSettings(token, false).catch(() => undefined);
       }
     } catch { /* The profile remains usable if this optional permission endpoint is unavailable. */ }
-  }, [token]);
+  }, [canManageCapture, token]);
 
   useFocusEffect(useCallback(() => {
     void loadProfile();
@@ -89,7 +90,7 @@ export default function ProfileScreen() {
   }
 
   const toggleCapture = useCallback(async (value: boolean) => {
-    if (!token) return;
+    if (!token || !canManageCapture) return;
     setCaptureSaving(true);
     try {
       if (value) {
@@ -119,7 +120,7 @@ export default function ProfileScreen() {
       setCaptureSuspended(false);
       Alert.alert('No se pudo actualizar el permiso', error instanceof Error ? error.message : 'Revisa la conexión con la API.');
     } finally { setCaptureSaving(false); }
-  }, [token]);
+  }, [canManageCapture, token]);
 
   useEffect(() => {
     if (authorize !== '1' || !profile || autoAuthorizationRequested.current) return;
@@ -156,7 +157,13 @@ export default function ProfileScreen() {
         <Pressable disabled={saving || loading} onPress={() => void saveProfile()} style={[styles.button, (saving || loading) && { opacity: 0.5 }]}><Text style={styles.buttonText}>{saving ? 'Guardando...' : 'Guardar cambios'}</Text></Pressable>
       </View>
 
-      <View style={styles.card}>
+      {profile?.player && (session?.usuario?.role === 'manager' || session?.usuario?.role === 'player') && <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Mis redes</Text>
+        <Text style={styles.muted}>Administra los perfiles que decides compartir con el clan.</Text>
+        <Pressable onPress={() => router.push('/(protected)/mis-redes')} style={[styles.buttonOutline, { alignItems: 'center', marginTop: 14 }]}><Text style={styles.buttonOutlineText}>Editar mis redes</Text></Pressable>
+      </View>}
+
+      {canManageCapture && <View style={styles.card}>
         <Text style={styles.sectionTitle}>Permiso especial</Text>
         <View style={styles.row}>
           <View style={{ flex: 1, paddingRight: 12 }}>
@@ -164,7 +171,7 @@ export default function ProfileScreen() {
           </View>
           <Switch value={captureEnabled} onValueChange={(value) => { void toggleCapture(value); }} disabled={captureSaving} trackColor={{ false: colors.border, true: colors.blue }} thumbColor={colors.white} />
         </View>
-      </View>
+      </View>}
     </ScrollView>
   </View>;
 }

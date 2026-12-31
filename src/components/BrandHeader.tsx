@@ -1,12 +1,10 @@
 import { Image, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAuth } from '../auth';
 import { colors, styles } from '../ui';
 
 export function BrandHeader({ centered = false, onSignOut, showCaptureSettings = false }: { centered?: boolean; onSignOut?: () => void; showCaptureSettings?: boolean }) {
   const insets = useSafeAreaInsets();
-  const { session } = useAuth();
   const router = useRouter();
 
   return (
