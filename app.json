@@ -9,8 +9,9 @@
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
+      "./plugins/withScreenCapture",
       "expo-secure-store",
-      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true, "enableMinifyInReleaseBuilds": false, "enableShrinkResourcesInReleaseBuilds": false } }]
     ],
     "ios": {
       "supportsTablet": true,
