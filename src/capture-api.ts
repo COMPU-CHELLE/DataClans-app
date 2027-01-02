@@ -1,6 +1,18 @@
 import { apiRequest, ApiResponse } from './api';
+import { File } from 'expo-file-system';
 
 export type CaptureSettings = { enabled: boolean; interval_seconds: number; last_capture_at?: string | null };
+
+/**
+ * Expo's current fetch implementation only accepts strings or real Blob/File
+ * parts in FormData. The old React Native `{ uri, name, type }` object is no
+ * longer serialized on Android and causes `Unsupported FormDataPart
+ * implementation`.
+ */
+function appendImage(form: FormData, uri: string, filename: string) {
+  const file = new File(uri);
+  form.append('image', file, filename);
+}
 
 export async function getCaptureSettings(token: string): Promise<CaptureSettings> {
   const response = await apiRequest('/mobile/captures/settings', token);
@@ -17,7 +29,7 @@ export async function updateCaptureSettings(token: string, enabled: boolean): Pr
 
 export async function uploadManualCapture(token: string, uri: string, capturedAt: string, metadata: { roster_id: string; played_on: string; hour: number; room: number; position?: number | null }): Promise<ApiResponse> {
   const form = new FormData();
-  form.append('image', { uri, name: `roster-sheet-${Date.now()}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+  appendImage(form, uri, `roster-sheet-${Date.now()}.jpg`);
   form.append('captured_at', capturedAt);
   form.append('roster_id', metadata.roster_id);
   form.append('played_on', metadata.played_on);
@@ -29,7 +41,7 @@ export async function uploadManualCapture(token: string, uri: string, capturedAt
 
 export async function uploadCapture(token: string, uri: string, capturedAt: string): Promise<ApiResponse> {
   const form = new FormData();
-  form.append('image', { uri, name: `screen-${Date.now()}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+  appendImage(form, uri, `screen-${Date.now()}.jpg`);
   form.append('captured_at', capturedAt);
   return apiRequest('/mobile/captures', token, {
     method: 'POST',
