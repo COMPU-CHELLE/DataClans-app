@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0.2.2:8000/api').replace(/\/$/, '');
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://mythic-shadows.compuchelle.com.co/api').replace(/\/$/, '');
 const TOKEN_KEY = 'mythicshadows.mobile.token';
 
 export type Company = { id: number; codigo: string; nombre: string };
